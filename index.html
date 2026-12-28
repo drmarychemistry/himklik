@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, user-scalable=no, viewport-fit=cover" />
+  <title>ХимКлик — тривиальные названия по химии (ОГЭ, ЕГЭ, Олимпиады)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+</head>
+<body>
+  <div class="vk-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">⚗️</div>
+          <div>
+            <h1>ХимКлик</h1>
+            <p>Тривиальные названия · ОГЭ, ЕГЭ, Олимпиады</p>
+          </div>
+        </div>
+
+        <div class="vk-user-pill" id="vk-user-pill" hidden>
+          <img id="vk-user-avatar" class="vk-avatar" alt="" />
+          <span id="vk-user-name" class="vk-username"></span>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Разделы">
+        <button class="tab-btn active" data-tab="game" role="tab" aria-selected="true">
+          🎮 Тренажёры
+        </button>
+        <button class="tab-btn" data-tab="reference" role="tab" aria-selected="false">
+          📚 Справочник
+        </button>
+        <button class="tab-btn" data-tab="records" role="tab" aria-selected="false">
+          🏆 Рекорды
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-container">
+      <!-- ==================== TAB 1: ALL 5 GAMES ==================== -->
+      <section id="tab-game" class="tab-panel active">
+        <!-- Shared Level & Section Selector -->
+        <div class="panel">
+          <div class="controls-grid">
+            <div class="control-group">
+              <label class="group-label" for="game-level">Уровень сложности</label>
+              <select id="game-level">
+                <option value="oge">ОГЭ — базовый (18 вещ.)</option>
+                <option value="ege" selected>ЕГЭ — полный (87 вещ.)</option>
+                <option value="olymp-only">Олимпиадный — только сложные (42 вещ.)</option>
+                <option value="olymp-all">Все уровни до Олимпиадного (129 вещ.)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label class="group-label" for="game-section">Раздел химии</label>
+              <select id="game-section">
+                <option value="all" selected>Все разделы</option>
+                <option value="inorganic">Неорганика (вся)</option>
+                <option value="organic-all">Органика (вся)</option>
+                <option value="organic-hydrocarbons">↳ Углеводороды</option>
+                <option value="organic-oxygen">↳ Кислородсодержащие и углеводы</option>
+                <option value="organic-nitrogen">↳ Азотсодержащие</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mode-switcher" role="tablist" aria-label="Игровые режимы">
+            <button type="button" class="mode-chip active" data-mode="memo">🧠 Мемо</button>
+            <button type="button" class="mode-chip" data-mode="quiz">⚡ Викторина</button>
+            <button type="button" class="mode-chip" data-mode="flashcards">🃏 Карточки</button>
+            <button type="button" class="mode-chip" data-mode="truefalse">✅ Ловушка</button>
+            <button type="button" class="mode-chip" data-mode="match">🔗 Пары</button>
+          </div>
+
+          <div class="filter-status-row">
+            <span class="pool-info" id="pool-info"></span>
+            <div class="mode-inline-opts" id="memo-inline-opts">
+              <select id="game-pairs" aria-label="Количество пар">
+                <option value="6">6 пар</option>
+                <option value="8" selected>8 пар</option>
+                <option value="12">12 пар</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-start-game">▶ Новая игра</button>
+            </div>
+            <div class="mode-inline-opts" id="quiz-inline-opts" hidden>
+              <select id="quiz-direction" aria-label="Направление викторины">
+                <option value="mixed" selected>Смешанно</option>
+                <option value="name-to-formula">Название → Формула</option>
+                <option value="formula-to-name">Формула → Название</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-start-quiz">▶ Новый раунд</button>
+            </div>
+            <div class="mode-inline-opts" id="flashcards-inline-opts" hidden>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-start-flashcards">🔀 Перемешать колоду</button>
+            </div>
+            <div class="mode-inline-opts" id="truefalse-inline-opts" hidden>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-start-tf">▶ Новый раунд</button>
+            </div>
+            <div class="mode-inline-opts" id="match-inline-opts" hidden>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-start-match">▶ Новые пары</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 1: MEMO ==================== -->
+        <div id="mode-memo" class="mode-view active">
+          <div class="hud-bar" id="game-hud"></div>
+          <div class="match-toast" id="match-toast"></div>
+
+          <div class="victory-banner" id="victory-banner">
+            <h2 id="victory-title">🎉 Отлично! Все пары найдены!</h2>
+            <p id="victory-subtitle"></p>
+            <div class="victory-actions">
+              <button type="button" class="btn btn-primary" id="btn-play-again">▶ Ещё раз</button>
+              <button type="button" class="btn btn-vk" id="btn-vk-share">📣 Поделиться в ВК</button>
+              <button type="button" class="btn btn-secondary" id="btn-copy-result">📋 Скопировать</button>
+            </div>
+          </div>
+
+          <div class="game-board cols-4" id="game-board"></div>
+        </div>
+
+        <!-- ==================== MODE 2: BLITZ QUIZ (1 OF 4) ==================== -->
+        <div id="mode-quiz" class="mode-view">
+          <div class="hud-bar" id="quiz-hud"></div>
+          <div class="progress-track"><div class="progress-fill" id="quiz-progress"></div></div>
+
+          <div class="panel quiz-stage" id="quiz-stage">
+            <div class="quiz-prompt-label" id="quiz-prompt-label">Выберите формулу вещества:</div>
+            <div class="quiz-question-box" id="quiz-question-box"></div>
+            <div class="quiz-options-grid" id="quiz-options"></div>
+            <div class="quiz-feedback" id="quiz-feedback"></div>
+          </div>
+
+          <div class="panel quiz-summary" id="quiz-summary" hidden>
+            <h2 id="quiz-summary-title"></h2>
+            <p id="quiz-summary-sub" class="muted-small"></p>
+            <div class="victory-actions" style="margin: 14px 0;">
+              <button type="button" class="btn btn-primary" id="btn-quiz-again">▶ Сыграть ещё раз</button>
+              <button type="button" class="btn btn-vk" id="btn-quiz-share">📣 Поделиться в ВК</button>
+            </div>
+            <div id="quiz-mistakes"></div>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 3: SMART FLASHCARDS ==================== -->
+        <div id="mode-flashcards" class="mode-view">
+          <div class="hud-bar" id="fc-hud"></div>
+          <div class="progress-track"><div class="progress-fill" id="fc-progress"></div></div>
+
+          <div class="panel fc-stage" id="fc-stage">
+            <p class="fc-hint">Нажмите на карточку, чтобы перевернуть её и проверить себя</p>
+            <div class="flashcard-scene" id="flashcard-scene">
+              <div class="flashcard-inner" id="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <span class="memo-front-tag" style="background:#dbeafe;color:#1d4ed8;">Тривиальное название</span>
+                  <div class="fc-main-text" id="fc-front-text"></div>
+                  <span class="memo-card-level" id="fc-level-badge"></span>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <span class="memo-front-tag" style="background:#d1fae5;color:#047857;">Формула и справка</span>
+                  <div class="fc-formula-box" id="fc-back-formula"></div>
+                  <div class="fc-iupac" id="fc-back-iupac"></div>
+                  <div class="fc-note" id="fc-back-note"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-actions" id="fc-actions">
+              <button type="button" class="btn btn-repeat" id="btn-fc-repeat">🔁 Повторить позже</button>
+              <button type="button" class="btn btn-know" id="btn-fc-know">✅ Знаю!</button>
+            </div>
+          </div>
+
+          <div class="panel quiz-summary" id="fc-done" hidden>
+            <h2>🎓 Колода полностью выучена!</h2>
+            <p id="fc-done-sub" class="muted-small"></p>
+            <div class="victory-actions" style="margin-top: 14px;">
+              <button type="button" class="btn btn-primary" id="btn-fc-restart">🔀 Начать заново</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 4: TRUE OR TRAP ==================== -->
+        <div id="mode-truefalse" class="mode-view">
+          <div class="hud-bar" id="tf-hud"></div>
+          <div class="progress-track"><div class="progress-fill" id="tf-progress"></div></div>
+
+          <div class="panel tf-stage" id="tf-stage">
+            <div class="quiz-prompt-label">Верно ли указана формула для этого вещества?</div>
+            <div class="tf-pair-card">
+              <div class="tf-name" id="tf-name"></div>
+              <div class="tf-divider">↕</div>
+              <div class="tf-formula" id="tf-formula"></div>
+            </div>
+            <div class="tf-actions" id="tf-actions">
+              <button type="button" class="btn btn-know tf-btn" id="btn-tf-true">✅ Верно</button>
+              <button type="button" class="btn btn-repeat tf-btn" id="btn-tf-false">❌ Ловушка!</button>
+            </div>
+            <div class="quiz-feedback" id="tf-feedback"></div>
+          </div>
+
+          <div class="panel quiz-summary" id="tf-summary" hidden>
+            <h2 id="tf-summary-title"></h2>
+            <p id="tf-summary-sub" class="muted-small"></p>
+            <div class="victory-actions" style="margin: 14px 0;">
+              <button type="button" class="btn btn-primary" id="btn-tf-again">▶ Ещё раунд</button>
+              <button type="button" class="btn btn-vk" id="btn-tf-share">📣 Поделиться в ВК</button>
+            </div>
+            <div id="tf-mistakes"></div>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 5: MATCH COLUMNS (DUOLINGO) ==================== -->
+        <div id="mode-match" class="mode-view">
+          <div class="hud-bar" id="match-hud"></div>
+          <div class="match-toast" id="match-mode-toast"></div>
+
+          <div class="victory-banner" id="match-victory">
+            <h2 id="match-victory-title">⚡ Все пары соединены!</h2>
+            <p id="match-victory-sub"></p>
+            <div class="victory-actions">
+              <button type="button" class="btn btn-primary" id="btn-match-again">▶ Следующие пары</button>
+              <button type="button" class="btn btn-vk" id="btn-match-share">📣 Поделиться в ВК</button>
+            </div>
+          </div>
+
+          <div class="match-columns" id="match-columns">
+            <div class="match-col" id="match-col-names"></div>
+            <div class="match-col" id="match-col-formulas"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: REFERENCE ==================== -->
+      <section id="tab-reference" class="tab-panel">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Справочник веществ</span>
+            <span id="ref-count" class="muted-small"></span>
+          </div>
+
+          <div class="ref-filters">
+            <div class="pill-group" role="group" aria-label="Фильтр по уровню">
+              <button type="button" class="pill-btn active" data-ref-level="all">Все уровни</button>
+              <button type="button" class="pill-btn" data-ref-level="oge">ОГЭ</button>
+              <button type="button" class="pill-btn" data-ref-level="ege">ЕГЭ</button>
+              <button type="button" class="pill-btn" data-ref-level="olymp">Олимпиада</button>
+            </div>
+
+            <select id="ref-section" aria-label="Раздел химии">
+              <option value="all">Все разделы</option>
+              <option value="inorganic">Неорганика</option>
+              <option value="organic-all">Органика (вся)</option>
+              <option value="organic-hydrocarbons">Углеводороды</option>
+              <option value="organic-oxygen">Кислородсодержащие и углеводы</option>
+              <option value="organic-nitrogen">Азотсодержащие</option>
+            </select>
+
+            <input type="text" id="ref-search" placeholder="Поиск по названию, формуле или ИЮПАК..." />
+          </div>
+
+          <div class="ref-toggles">
+            <label class="toggle-item">
+              <input type="checkbox" id="ref-hide-formulas" />
+              <span>Скрыть формулы (самопроверка)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="ref-hide-names" />
+              <span>Скрыть названия</span>
+            </label>
+          </div>
+
+          <div class="ref-cards-list" id="ref-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: RECORDS ==================== -->
+      <section id="tab-records" class="tab-panel">
+        <div class="panel">
+          <div class="panel-title">
+            <span>🏆 Мои лучшие результаты</span>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-clear-records">Очистить</button>
+          </div>
+          <p class="muted-small" id="storage-hint" style="margin: -6px 0 14px;"></p>
+
+          <div class="pill-group" style="margin-bottom: 14px;" role="group" aria-label="Фильтр по режиму">
+            <button type="button" class="pill-btn active" data-rec-mode="all">Все режимы</button>
+            <button type="button" class="pill-btn" data-rec-mode="Мемо">🧠 Мемо</button>
+            <button type="button" class="pill-btn" data-rec-mode="Викторина">⚡ Викторина</button>
+            <button type="button" class="pill-btn" data-rec-mode="Ловушка">✅ Ловушка</button>
+            <button type="button" class="pill-btn" data-rec-mode="Пары">🔗 Пары</button>
+          </div>
+
+          <div class="table-wrap" id="records-container"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="chem-database.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
